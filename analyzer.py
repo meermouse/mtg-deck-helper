@@ -92,6 +92,14 @@ def _is_interaction(card: Card) -> bool:
     return False
 
 
+def get_roles(card: Card) -> set[str]:
+    """Deck-building roles a non-land card fills."""
+    if _is_land(card):
+        return set()
+    checks = {"ramp": _is_ramp, "draw": _is_draw, "interaction": _is_interaction}
+    return {role for role, check in checks.items() if check(card)}
+
+
 def _count_color_pips(mana_cost: str) -> dict[str, int]:
     pips: dict[str, int] = defaultdict(int)
     for symbol in re.findall(r"\{([WUBRG])\}", mana_cost):

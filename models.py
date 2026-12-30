@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 
 @dataclass
@@ -11,6 +11,22 @@ class Card:
     colors: list[str]
     is_commander: bool
     oracle_text: str = ""
+
+
+@dataclass
+class OwnedCard(Card):
+    """A card in the user's collection, with the extra fields needed for searching."""
+    color_identity: list[str] = field(default_factory=list)
+    power: str = ""
+    toughness: str = ""
+    can_be_commander: bool = False
+
+
+@dataclass
+class Collection:
+    cards: list[OwnedCard]
+    not_found: list[str]       # names Scryfall did not recognise
+    skipped_lines: list[str]   # input lines that could not be read
 
 
 @dataclass
@@ -57,3 +73,9 @@ class AIAnalysis:
     weaknesses: list[str]
     adds: list[Suggestion]
     cuts: list[Suggestion]
+
+
+@dataclass
+class CardPick:
+    card: OwnedCard
+    reason: str

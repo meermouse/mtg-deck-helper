@@ -57,6 +57,12 @@ def _parse_card(entry: dict, is_commander: bool) -> Card:
     )
 
 
+def clean_card_name(name: str) -> str:
+    """Strip clipboard annotations: '(SET) 123' printings and '*F*' style tags."""
+    name = re.sub(r"(\s*\*[A-Z]+\*)+\s*$", "", name)
+    return re.sub(r"\s*\([A-Z0-9]{2,6}\)\s*\S*\s*$", "", name).strip()
+
+
 def parse_decklist(text: str, commander_override: str | None) -> Deck:
     lines = text.strip().splitlines()
     current_section = "mainboard"
@@ -85,9 +91,7 @@ def parse_decklist(text: str, commander_override: str | None) -> Deck:
             continue
         qty, name = int(m.group(1)), m.group(2).strip()
 
-        # Strip Moxfield clipboard annotations: (SET) 123 and *TAGS*
-        name = re.sub(r"\s*\([A-Z0-9]{2,6}\)\s*\d*\s*$", "", name).strip()
-        name = re.sub(r"\s*\*[A-Z]+\*\s*$", "", name).strip()
+        name = clean_card_name(name)
 
         if current_section == "commander" and commander_name is None:
             commander_name = name

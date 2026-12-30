@@ -7,6 +7,7 @@ from dotenv import load_dotenv
 from moxfield import fetch_from_url, parse_decklist
 from analyzer import analyze, get_primary_type
 from ai import get_ai_analysis
+from collection_page import render_collection_page
 from models import Deck, DeckStats, AIAnalysis
 
 load_dotenv()
@@ -146,8 +147,14 @@ def _render_decklist(deck: Deck) -> None:
 with st.sidebar:
     st.title("🃏 MTG Deck Helper")
     st.caption("Commander Deck Analyser")
+    mode = st.radio("Mode", ["Deck", "Collection"], horizontal=True)
     st.divider()
 
+if mode == "Collection":
+    render_collection_page(_get_api_key())
+    st.stop()
+
+with st.sidebar:
     url_input = st.text_input("Moxfield URL", placeholder="https://moxfield.com/decks/...")
     if st.button("Analyse Deck", type="primary", use_container_width=True):
         if url_input.strip():
